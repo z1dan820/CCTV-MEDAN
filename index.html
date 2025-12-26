@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCTV RADEN SALEH – BALAI KOTA</title>
+
+<!-- HLS -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<!-- FONT -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --neon: #4cffc1;
+  --glass: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.15);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #0a0f1e 0%, #000 70%);
+  color: #e8fdf5;
+  font-family: 'Orbitron', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 12px;
+}
+
+/* ===== HEADER ===== */
+.header {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  color: var(--neon);
+  position: relative;
+}
+
+/* jam menyatu */
+#clock {
+  font-size: 0.7rem;
+  opacity: 0.55;
+  margin-top: 2px;
+  letter-spacing: 2px;
+}
+
+/* ===== SATELLITE FRAME ===== */
+.satellite {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 16 / 10;
+  border-radius: 50% / 30%;
+  padding: 8px;
+  background: linear-gradient(145deg, #0d132b, #000);
+  box-shadow:
+    0 0 30px rgba(76,255,193,0.15),
+    inset 0 0 20px rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  position: relative;
+}
+
+/* ring luar */
+.satellite::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50% / 30%;
+  border: 1px solid rgba(76,255,193,0.25);
+  filter: blur(2px);
+}
+
+/* ===== VIDEO ===== */
+video {
+  width: 100%;
+  height: 100%;
+  border-radius: 50% / 30%;
+  background: black;
+  object-fit: cover;
+}
+
+/* ===== STATUS DOT ===== */
+.status {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6rem;
+  opacity: 0.8;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  background: #00ff88;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #00ff88;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 0.6rem;
+  opacity: 0.5;
+  letter-spacing: 1px;
+}
+
+/* ===== DESKTOP ===== */
+@media (min-width: 768px) {
+  .satellite {
+    max-width: 640px;
+  }
+  .header h3 {
+    font-size: 1.1rem;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h3>CCTV RADEN SALEH – BALAI KOTA</h3>
+  <div id="clock">--:--:-- WIB</div>
+</div>
+
+<!-- SATELLITE FRAME -->
+<div class="satellite">
+  <div class="status">
+    <div class="dot"></div>
+    LIVE
+  </div>
+  <video id="video" autoplay muted playsinline controls></video>
+</div>
+
+<footer>
+  © Fahrul Hamzidan Pulungan
+</footer>
+
+<script>
+/* ===== CLOCK ===== */
+function updateClock() {
+  const now = new Date();
+  const time = now.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+  document.getElementById('clock').textContent = time + ' WIB';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ===== STREAM ===== */
+const video = document.getElementById('video');
+const streamURL = 'https://atcsdishub.medan.go.id/stream/L1RADENSALEHBALAIKOTA/stream.m3u8';
+
+if (Hls.isSupported()) {
+  const hls = new Hls({
+    lowLatencyMode: true,
+    maxBufferLength: 8
+  });
+  hls.loadSource(streamURL);
+  hls.attachMedia(video);
+} else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+  video.src = streamURL;
+}
+</script>
+
+</body>
+</html>
